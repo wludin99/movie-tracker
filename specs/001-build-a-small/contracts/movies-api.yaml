@@ -1,0 +1,212 @@
+openapi: 3.0.3
+info:
+  title: Movie Tracker API
+  description: REST API for managing movie collection
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+paths:
+  /movies:
+    get:
+      summary: List all movies
+      description: Retrieve all movies with optional genre filtering
+      parameters:
+        - name: genre
+          in: query
+          description: Filter movies by genre
+          required: false
+          schema:
+            type: string
+            example: "Action"
+      responses:
+        '200':
+          description: List of movies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  movies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Movie'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Add a new movie
+      description: Create a new movie entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovieCreate'
+      responses:
+        '201':
+          description: Movie created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movie'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Movie with this title already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /movies/{id}:
+    patch:
+      summary: Update movie watched status
+      description: Toggle the watched status of a movie
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Movie ID
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovieUpdate'
+      responses:
+        '200':
+          description: Movie updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movie'
+        '404':
+          description: Movie not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a movie
+      description: Remove a movie from the collection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Movie ID
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: Movie deleted successfully
+        '404':
+          description: Movie not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Movie:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "The Matrix"
+        year:
+          type: integer
+          example: 1999
+        genre:
+          type: string
+          example: "Action"
+        watched_status:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-27T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-01-27T10:00:00Z"
+      required:
+        - id
+        - title
+        - year
+        - genre
+        - watched_status
+        - created_at
+        - updated_at
+    MovieCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          example: "The Matrix"
+        year:
+          type: integer
+          minimum: 1900
+          maximum: 2025
+          example: 1999
+        genre:
+          type: string
+          example: "Action"
+      required:
+        - title
+        - year
+        - genre
+    MovieUpdate:
+      type: object
+      properties:
+        watched_status:
+          type: boolean
+          example: true
+      required:
+        - watched_status
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+          example: "Error message"
+      required:
+        - detail
